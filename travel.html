@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelGo | Premium Global Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #003580;
+            --accent: #f97316;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --text: #0f172a;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        /* --- Navigation --- */
+        nav {
+            background: var(--primary);
+            padding: 1rem 8%;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .logo { color: white; font-size: 1.8rem; font-weight: 800; cursor: pointer; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links li { cursor: pointer; color: rgba(255,255,255,0.8); font-weight: 500; transition: var(--transition); }
+        .nav-links li:hover, .nav-links li.active { color: var(--accent); }
+        .auth-btn { background: var(--accent); color: white; border: none; padding: 0.6rem 1.5rem; border-radius: 50px; font-weight: 700; cursor: pointer; }
+
+        /* --- Hero --- */
+        .hero {
+            height: 50vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center;
+        }
+
+        /* --- Search Engine --- */
+        .search-section {
+            background: var(--white);
+            width: 85%; max-width: 1100px;
+            margin: -50px auto 40px;
+            padding: 2rem; border-radius: 20px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .search-group { display: flex; flex-direction: column; gap: 5px; }
+        .search-group label { font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; }
+        .search-group input, .search-group select { padding: 0.8rem; border: 1px solid #e2e8f0; border-radius: 10px; outline: none; }
+
+        /* --- Content Sections --- */
+        .container { padding: 2rem 8% 5rem; }
+        .section-title { font-size: 2.2rem; margin-bottom: 2rem; color: var(--primary); display: flex; align-items: center; gap: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+
+        /* --- Advanced Cards --- */
+        .card {
+            background: var(--white); border-radius: 20px; overflow: hidden;
+            transition: var(--transition); border: 1px solid #e2e8f0; position: relative;
+        }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 30px rgba(0,0,0,0.1); }
+        .card-img { width: 100%; height: 200px; object-fit: cover; }
+        .card-badge { position: absolute; top: 15px; left: 15px; background: var(--accent); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .card-body { padding: 1.5rem; }
+        .card-price { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+        .book-btn { width: 100%; background: var(--primary); color: white; border: none; padding: 0.8rem; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .book-btn:hover { background: var(--accent); }
+
+        /* --- Login Modal Styles --- */
+        #loginOverlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(5px); z-index: 3000; justify-content: center; align-items: center;
+        }
+        .login-card {
+            background: white; padding: 3rem; border-radius: 24px; width: 100%; max-width: 400px;
+            text-align: center; box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        .login-card h2 { margin-bottom: 1rem; color: var(--primary); }
+        .login-card input {
+            width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0;
+            border-radius: 10px; outline: none; font-size: 1rem;
+        }
+
+        /* --- Trust Bar --- */
+        .trust-bar { display: flex; justify-content: space-around; padding: 3rem 8%; background: #fff; margin-top: 4rem; }
+        .trust-item { text-align: center; }
+        .trust-item i { font-size: 2rem; color: var(--accent); margin-bottom: 10px; }
+
+        /* --- Logic Styles --- */
+        .page-content { display: none; }
+        .page-content.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #bookingOverlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); 
+            z-index: 2000; justify-content: center; align-items: center;
+        }
+        .status-window { background: white; padding: 3rem; border-radius: 24px; text-align: center; width: 400px; }
+    </style>
+</head>
+<body>
+
+    <div id="loginOverlay">
+        <div class="login-card">
+            <i class="fa-solid fa-circle-user" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+            <h2 id="authTitle">Welcome Back</h2>
+            <p id="authSubtitle" style="margin-bottom: 2rem; color: #64748b;">Please login to continue booking</p>
+            
+            <div id="loginForm">
+                <input type="email" id="userEmail" placeholder="Enter valid email address">
+                <input type="password" id="userPass" placeholder="Password">
+                <button class="auth-btn" style="width: 100%;" onclick="handleLogin()">Login Now</button>
+                <p style="margin-top: 1.5rem; font-size: 0.9rem; cursor: pointer;">Don't have an account? <span style="color: var(--accent); font-weight: 700;" onclick="toggleAuthMode()">Sign Up</span></p>
+            </div>
+
+            <div id="signupForm" style="display: none;">
+                <input type="text" id="signupUsername" placeholder="Choose a username">
+                <input type="email" id="signupEmail" placeholder="Enter email address">
+                <input type="password" id="signupPass" placeholder="Create password">
+                <input type="password" id="signupConfirmPass" placeholder="Confirm password">
+                <button class="auth-btn" style="width: 100%;" onclick="handleSignup()">Create Account</button>
+                <p style="margin-top: 1.5rem; font-size: 0.9rem; cursor: pointer;">Already have an account? <span style="color: var(--accent); font-weight: 700;" onclick="toggleAuthMode()">Login</span></p>
+            </div>
+
+            <p style="margin-top: 1.5rem; font-size: 0.9rem; cursor: pointer;" onclick="closeLogin()">Cancel</p>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo" onclick="showPage('home')"><i class="fa-solid fa-paper-plane"></i> TravelGo</div>
+        <ul class="nav-links">
+            <li onclick="showPage('home')" id="nav-home" class="active">Home</li>
+            <li onclick="showPage('flights')" id="nav-flights">Flights</li>
+            <li onclick="showPage('hotels')" id="nav-hotels">Hotels</li>
+            <li onclick="showPage('holidays')" id="nav-holidays">Holidays</li>
+        </ul>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <span id="userGreeting" style="color: white; font-weight: 600; display: none;"></span>
+            <button class="auth-btn" id="navLoginBtn" onclick="openLogin()">Sign In / Up</button>
+            <button class="auth-btn" id="logoutBtn" style="background: #dc2626; display: none;" onclick="handleLogout()">Logout</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1 style="font-size: 3.5rem; font-weight: 800;">Explore Beyond Limits</h1>
+        <p style="font-size: 1.2rem; opacity: 0.9;">Best prices guaranteed on 500+ destinations</p>
+    </header>
+
+    <section class="search-section">
+        <div class="search-group">
+            <label>Boarding Point</label>
+            <select id="origin">
+                <option>Delhi</option>
+                <option>Mumbai</option>
+                <option>Bangalore</option>
+                <option>Chennai</option>
+            </select>
+        </div>
+        <div class="search-group">
+            <label>Destination</label>
+            <select id="destination">
+                <option>London</option>
+                <option>Dubai</option>
+                <option>Singapore</option>
+                <option>Paris</option>
+                <option>Maldives</option>
+            </select>
+        </div>
+        <div class="search-group">
+            <label>Travel Date</label>
+            <input type="date">
+        </div>
+        <div class="search-group" style="justify-content: flex-end;">
+            <button class="book-btn" onclick="triggerSearch()">Search Now</button>
+        </div>
+    </section>
+
+    <main class="container">
+        <div id="home" class="page-content active">
+            <h2 class="section-title"><i class="fa-solid fa-star"></i> Featured Travel Packages</h2>
+            <div class="grid" id="homeGrid"></div>
+            
+            <div class="trust-bar">
+                <div class="trust-item"><i class="fa-solid fa-shield-halved"></i><h4>Secure Payments</h4><p>100% Safe Transactions</p></div>
+                <div class="trust-item"><i class="fa-solid fa-headset"></i><h4>24/7 Support</h4><p>Dedicated Travel Experts</p></div>
+                <div class="trust-item"><i class="fa-solid fa-tags"></i><h4>Best Prices</h4><p>Exclusive Member Deals</p></div>
+            </div>
+        </div>
+
+        <div id="flights" class="page-content">
+            <h2 class="section-title"><i class="fa-solid fa-plane-departure"></i> Available Flights</h2>
+            <div class="grid" id="flightGrid"></div>
+        </div>
+
+        <div id="hotels" class="page-content">
+            <h2 class="section-title"><i class="fa-solid fa-hotel"></i> Premium Hotels & Resorts</h2>
+            <div class="grid" id="hotelGrid"></div>
+        </div>
+
+        <div id="holidays" class="page-content">
+            <h2 class="section-title"><i class="fa-solid fa-umbrella-beach"></i> Holiday Getaways</h2>
+            <div class="grid" id="holidayGrid"></div>
+        </div>
+    </main>
+
+    <div id="bookingOverlay">
+        <div class="status-window">
+            <div id="statusIcon"><i class="fa-solid fa-circle-notch fa-spin" style="font-size: 3rem; color: var(--accent);"></i></div>
+            <h2 id="statusTitle" style="margin-top: 1.5rem;">Processing...</h2>
+            <p id="statusMsg" style="color: #64748b; margin-top: 10px;">Connecting to secure booking server</p>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+
+        const data = {
+            flights: [
+                { from: 'Delhi', to: 'Mumbai', price: '₹4,200', time: '2h 10m', img: 'https://images.unsplash.com/photo-1436491865332-7a61a109c0f2?w=500' },
+                { from: 'Bangalore', to: 'Singapore', price: '₹22,500', time: '4h 45m', img: 'https://images.unsplash.com/photo-1525596662741-e94ff9f26de1?w=500' },
+                { from: 'Mumbai', to: 'London', price: '₹58,000', time: '9h 30m', img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500' },
+                { from: 'Chennai', to: 'Dubai', price: '₹16,800', time: '3h 50m', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=500' },
+                { from: 'Delhi', to: 'Paris', price: '₹62,000', time: '10h 15m', img: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=500' },
+                { from: 'Mumbai', to: 'New York', price: '₹88,000', time: '15h 20m', img: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=500' },
+                { from: 'Bangalore', to: 'Sydney', price: '₹75,000', time: '12h 40m', img: 'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=500' },
+                { from: 'Delhi', to: 'Tokyo', price: '₹54,000', time: '8h 55m', img: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=500' }
+            ],
+            hotels: [
+                { name: 'The Grand Palace', location: 'Mumbai', price: '₹12,000/night', img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500' },
+                { name: 'Ocean Mist Resort', location: 'Maldives', price: '₹25,000/night', img: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=500' },
+                { name: 'Safari Lodge', location: 'Kenya', price: '₹18,500/night', img: 'https://images.unsplash.com/photo-1549366021-9f761d450615?w=500' },
+                { name: 'Urban Sky Hotel', location: 'Tokyo', price: '₹14,200/night', img: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=500' },
+                { name: 'Heritage Inn', location: 'Rajasthan', price: '₹8,900/night', img: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=500' },
+                { name: 'Alpine Ski Resort', location: 'Switzerland', price: '₹32,000/night', img: 'https://images.unsplash.com/photo-1502784444187-359ac186c5bb?w=500' },
+                { name: 'Desert Oasis', location: 'Dubai', price: '₹15,000/night', img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=500' },
+                { name: 'The Ritz', location: 'London', price: '₹45,000/night', img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500' }
+            ],
+            holidays: [
+                { name: 'European Wonder', dur: '7 Days / 6 Nights', price: '₹1,20,000', img: 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=500' },
+                { name: 'Bali Paradise', dur: '5 Days / 4 Nights', price: '₹45,000', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=500' },
+                { name: 'Greek Odyssey', dur: '6 Days / 5 Nights', price: '₹95,000', img: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=500' },
+                { name: 'Swiss Alps Tour', dur: '8 Days / 7 Nights', price: '₹1,50,000', img: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?w=500' },
+                { name: 'Kerala Backwaters', dur: '4 Days / 3 Nights', price: '₹22,000', img: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?w=500' },
+                { name: 'Dubai Adventure', dur: '5 Days / 4 Nights', price: '₹55,000', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=500' },
+                { name: 'Vibrant Vietnam', dur: '6 Days / 5 Nights', price: '₹38,000', img: 'https://images.unsplash.com/photo-1528127269322-539801943592?w=500' },
+                { name: 'Amazing Australia', dur: '10 Days / 9 Nights', price: '₹2,10,000', img: 'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=500' }
+            ]
+        };
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links li').forEach(l => l.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            const navItem = document.getElementById('nav-' + pageId);
+            if(navItem) navItem.classList.add('active');
+            window.scrollTo(0, 350);
+        }
+
+        function renderGrid(gridId, items, type) {
+            const grid = document.getElementById(gridId);
+            grid.innerHTML = items.map(item => `
+                <div class="card">
+                    <div class="card-badge">${type === 'flights' ? 'Top Flight' : 'Most Popular'}</div>
+                    <img src="${item.img}" class="card-img" alt="Travel">
+                    <div class="card-body">
+                        <h3>${item.name || (item.from + ' to ' + item.to)}</h3>
+                        <p style="color: #64748b; font-size: 0.9rem;">${item.time || item.location || item.dur}</p>
+                        <div class="card-price">${item.price}</div>
+                        <button class="book-btn" onclick="attemptBooking('${type}')">Book Now</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openLogin() { document.getElementById('loginOverlay').style.display = 'flex'; }
+        function closeLogin() { document.getElementById('loginOverlay').style.display = 'none'; }
+        
+        function toggleAuthMode() {
+            document.getElementById('loginForm').style.display = 
+                document.getElementById('loginForm').style.display === 'none' ? 'block' : 'none';
+            document.getElementById('signupForm').style.display = 
+                document.getElementById('signupForm').style.display === 'none' ? 'block' : 'none';
+            
+            if (document.getElementById('loginForm').style.display === 'none') {
+                document.getElementById('authTitle').textContent = 'Create Account';
+                document.getElementById('authSubtitle').textContent = 'Join us to book amazing travels';
+            } else {
+                document.getElementById('authTitle').textContent = 'Welcome Back';
+                document.getElementById('authSubtitle').textContent = 'Please login to continue booking';
+            }
+        }
+        
+        // --- Handle Signup ---
+        async function handleSignup() {
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPass').value;
+            const confirmPass = document.getElementById('signupConfirmPass').value;
+
+            if (!username || !email || !password || !confirmPass) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (username.length < 3 || username.length > 20) {
+                alert('Username must be between 3 and 20 characters');
+                return;
+            }
+
+            if (!/^[a-z0-9_]+$/.test(username.toLowerCase())) {
+                alert('Username can only contain lowercase letters, numbers, and underscores');
+                return;
+            }
+
+            if (password !== confirmPass) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            if (password.length < 6) {
+                alert('Password must be at least 6 characters');
+                return;
+            }
+
+            try {
+                const res = await fetch("http://localhost:5000/api/auth/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ username, email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert("Account created successfully! Please login.");
+                    localStorage.setItem("username", username);
+                    localStorage.setItem("userEmail", email);
+                    document.getElementById('signupUsername').value = '';
+                    document.getElementById('signupEmail').value = '';
+                    document.getElementById('signupPass').value = '';
+                    document.getElementById('signupConfirmPass').value = '';
+                    toggleAuthMode();
+                } else {
+                    alert(data.message || "Error creating account");
+                }
+            } catch (error) {
+                alert("Server not reachable");
+                console.error(error);
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('userEmail').value;
+            const password = document.getElementById('userPass').value;
+
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
+            }
+
+            try {
+                const res = await fetch("http://localhost:5000/api/auth/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    isLoggedIn = true;
+                    localStorage.setItem("userId", data.userId);
+                    localStorage.setItem("userEmail", data.email);
+                    if (data.username) {
+                        localStorage.setItem("username", data.username);
+                    }
+                    alert("Login successful");
+                    updateNavbar();
+                    closeLogin();
+                } else {
+                    alert(data.message || "Login failed");
+                }
+            } catch (error) {
+                alert("Server not reachable");
+                console.error(error);
+            }
+        }
+
+        function updateNavbar() {
+            const username = localStorage.getItem("username");
+            const email = localStorage.getItem("userEmail");
+            const displayName = username || (email ? email.split('@')[0] : null);
+
+            if (displayName) {
+                isLoggedIn = true;
+                document.getElementById('navLoginBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'block';
+                document.getElementById('userGreeting').style.display = 'block';
+                document.getElementById('userGreeting').textContent = `👤 ${displayName}`;
+            }
+        }
+
+        function handleLogout() {
+            isLoggedIn = false;
+            localStorage.removeItem("userId");
+            localStorage.removeItem("userEmail");
+            localStorage.removeItem("username");
+            document.getElementById('navLoginBtn').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'none';
+            document.getElementById('userGreeting').style.display = 'none';
+            alert("Logged out successfully");
+            showPage('home');
+        }
+
+        function attemptBooking(type) {
+            if (!isLoggedIn) {
+                openLogin();
+            } else {
+                startBooking(type);
+            }
+        }
+
+        function startBooking(type) {
+            const overlay = document.getElementById('bookingOverlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('statusTitle').innerText = "Verified!";
+                document.getElementById('statusMsg').innerText = "Generating your secure e-ticket...";
+            }, 1500);
+            setTimeout(() => {
+                document.getElementById('statusIcon').innerHTML = '<i class="fa-solid fa-circle-check" style="font-size: 3.5rem; color: #10b981;"></i>';
+                document.getElementById('statusTitle').innerText = "Booking Confirmed!";
+                document.getElementById('statusMsg').innerHTML = `Your ${type} booking is successful. <br><button class='book-btn' style='margin-top:15px' onclick='location.reload()'>Done</button>`;
+            }, 3000);
+        }
+
+        function triggerSearch() {
+            const dest = document.getElementById('destination').value;
+            alert('Searching the best deals for ' + dest + '...');
+            showPage('flights');
+        }
+
+        window.onload = () => {
+            renderGrid('flightGrid', data.flights, 'flights');
+            renderGrid('hotelGrid', data.hotels, 'hotels');
+            renderGrid('holidayGrid', data.holidays, 'holidays');
+            const homeFeatured = [data.holidays[0], data.holidays[1], data.hotels[0], data.flights[1], data.holidays[2], data.hotels[3]];
+            renderGrid('homeGrid', homeFeatured, 'featured');
+            updateNavbar(); // Check if user is already logged in
+        };
+    </script>
+</body>
+</html>
